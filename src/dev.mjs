@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { findPort } from './cdp.mjs';
 
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const T3_URL = process.env.T3_URL || 'http://127.0.0.1:3773/';
+export const T3_URL = process.env.T3_URL || 'http://127.0.0.1:3773/';
 // Persistent profile so the T3 pairing survives between runs (gitignored).
 const PROFILE = join(import.meta.dirname, '..', '.dev-profile');
 

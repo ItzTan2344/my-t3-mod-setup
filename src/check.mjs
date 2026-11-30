@@ -2,7 +2,7 @@
 // Run it while some thread is working (e.g. from a Claude session in T3) so the live-state hooks can be verified.
 // Usage: node src/check.mjs
 import { connect, evaluate, listTargets, isT3Page, version } from './cdp.mjs';
-import { openDevBrowser } from './dev.mjs';
+import { openDevBrowser, T3_URL } from './dev.mjs';
 import { appVersion } from './t3.mjs';
 
 // Bump after re-verifying mod.css against a new T3 build.
@@ -15,7 +15,7 @@ const HOOKS = [
   { name: 'message row', sel: '[data-timeline-row-kind="message"]', feature: 'compact layout' },
   { name: 'composer card', sel: '[data-slot="composer-host"]', feature: 'composer beam' },
   { name: 'stop button in composer', sel: '[data-slot="composer-host"] button[aria-label="Stop generation"]', feature: 'composer beam', live: true },
-  { name: 'new-thread hero', sel: '[data-chat-composer-stack] [class~="group/draft-hero"]', feature: 'heatmap', draft: true },
+  { name: 'new-thread headline', sel: '[data-chat-composer-stack] h1', feature: 'heatmap', draft: true },
   { name: 'sidebar row card', sel: '[data-testid="sidebar-row-card"]', feature: 'sidebar beam' },
   { name: 'working row label', sel: '[data-testid="sidebar-row-card"][aria-label*=", Working, "]', feature: 'sidebar beam', live: true },
 ];
@@ -33,7 +33,7 @@ const port = await openDevBrowser();
 const page = (await listTargets(port)).find(isT3Page);
 const c = await connect(page.webSocketDebuggerUrl);
 try {
-  await evaluate(c, 'location.href = location.origin + "/"');
+  await evaluate(c, `location.href = ${JSON.stringify(T3_URL)}`); // origin is empty until the first page loads
   await new Promise(r => setTimeout(r, 4000));
   const paired = await evaluate(c, '!location.pathname.startsWith("/pair")');
   if (!paired) throw new Error('Dev browser is not paired. Run `node src/dev.mjs --headed` and pair it with a token from T3 settings.');
