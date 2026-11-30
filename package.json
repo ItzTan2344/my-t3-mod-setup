@@ -8,6 +8,8 @@
   "scripts": {
     "build": "node src/build.mjs",
     "check": "node src/check.mjs",
-    "dev": "node src/dev.mjs"
+    "dev": "node src/dev.mjs",
+    "watch": "node src/watch.mjs",
+    "autostart": "node src/autostart.mjs"
   }
 }

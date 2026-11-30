@@ -8,13 +8,14 @@ import { appVersion } from './t3.mjs';
 // Bump after re-verifying mod.css against a new T3 build.
 const TESTED_T3_VERSION = '0.1.13+bc0f04da94f6';
 
-// Every selector mod.css uses. `live: true` ones only exist while a thread is working.
+// Every selector mod.css uses. `live: true` ones only exist while a thread is working; `draft: true` ones only on the new-thread page.
 const HOOKS = [
   { name: 'assistant text', sel: '.chat-markdown', feature: 'compact layout' },
   { name: 'user bubble', sel: '[data-user-message-bubble]', feature: 'compact layout' },
   { name: 'message row', sel: '[data-timeline-row-kind="message"]', feature: 'compact layout' },
   { name: 'composer card', sel: '[data-slot="composer-host"]', feature: 'composer beam' },
   { name: 'stop button in composer', sel: '[data-slot="composer-host"] button[aria-label="Stop generation"]', feature: 'composer beam', live: true },
+  { name: 'new-thread hero', sel: '[data-chat-composer-stack] [class~="group/draft-hero"]', feature: 'heatmap', draft: true },
   { name: 'sidebar row card', sel: '[data-testid="sidebar-row-card"]', feature: 'sidebar beam' },
   { name: 'working row label', sel: '[data-testid="sidebar-row-card"][aria-label*=", Working, "]', feature: 'sidebar beam', live: true },
 ];
@@ -37,6 +38,12 @@ try {
   const paired = await evaluate(c, '!location.pathname.startsWith("/pair")');
   if (!paired) throw new Error('Dev browser is not paired. Run `node src/dev.mjs --headed` and pair it with a token from T3 settings.');
 
+  // "/" opens the new-thread page; check its hooks before leaving it.
+  for (const h of HOOKS.filter(h => h.draft)) {
+    const found = await evaluate(c, `!!document.querySelector(${JSON.stringify(h.sel)})`);
+    add(found, h.name, found ? '' : `${h.feature} will not show`);
+  }
+
   // Open a working thread if there is one, otherwise any thread.
   const live = await evaluate(c, `(async () => {
     const row = document.querySelector('[data-testid="sidebar-row-card"][aria-label*=", Working, "]') || document.querySelector('[data-testid="sidebar-row-card"]');
@@ -45,7 +52,7 @@ try {
     return !!document.querySelector('[data-testid="sidebar-row-card"][aria-label*=", Working, "]');
   })()`);
 
-  for (const h of HOOKS) {
+  for (const h of HOOKS.filter(h => !h.draft)) {
     const found = await evaluate(c, `!!document.querySelector(${JSON.stringify(h.sel)})`);
     if (h.live && !live) add(null, h.name, 'no working thread, could not verify');
     else add(found, h.name, found ? '' : `${h.feature} will not show`);
