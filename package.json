@@ -1,0 +1,13 @@
+{
+  "name": "t3-mod",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "build": "node src/build.mjs",
+    "check": "node src/check.mjs",
+    "dev": "node src/dev.mjs"
+  }
+}

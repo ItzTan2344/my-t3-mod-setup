@@ -1,0 +1,81 @@
+/* ===== t3-mod ===== appended to a T3 theme by `npm run build`. Colors come from the active theme. */
+
+/* --- Compact layout: tighter line height and block spacing, font size untouched --- */
+.chat-markdown,
+.chat-markdown p,
+.chat-markdown li {
+  line-height: 1.45 !important;
+}
+.chat-markdown ul,
+.chat-markdown ol {
+  margin-block: 6px !important;
+}
+.chat-markdown h1,
+.chat-markdown h2,
+.chat-markdown h3,
+.chat-markdown h4 {
+  margin-top: 14px !important;
+  margin-bottom: 6px !important;
+}
+[data-user-message-bubble] {
+  line-height: 1.45 !important;
+  padding: 8px 12px !important;
+}
+[data-timeline-row-kind="message"] {
+  padding-bottom: 10px !important;
+}
+
+/* --- Working composer border beam: only exists while the Stop button is shown --- */
+@property --t3mod-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes t3mod-spin {
+  to { --t3mod-angle: 360deg; }
+}
+[data-slot="composer-host"]:has(button[aria-label="Stop generation"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 50; /* the composer's inner surface is positioned and would cover a low z-index */
+  border-radius: inherit;
+  padding: 2px; /* ring thickness */
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--t3mod-angle),
+    transparent 0deg 180deg,
+    color-mix(in oklab, var(--info-foreground), white 25%) 260deg,
+    color-mix(in oklab, var(--ring), white 45%) 330deg,
+    transparent 360deg
+  );
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: t3mod-spin 3s linear infinite;
+}
+
+/* --- Sidebar running beam: a light sweeping along the bottom of working rows, amber when waiting on approval --- */
+@keyframes t3mod-sweep {
+  from { background-position: -50% 0; }
+  to { background-position: 150% 0; }
+}
+[data-testid="sidebar-row-card"]:is([aria-label*=", Working, "], [aria-label*=", Setting up, "], [aria-label*=", Goal, "], [aria-label*=", Approval, "])::after {
+  content: "";
+  position: absolute;
+  inset: auto 6px 0 6px;
+  height: 2px;
+  border-radius: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--t3mod-sweep-color), transparent) no-repeat;
+  background-size: 40% 100%;
+  animation: t3mod-sweep 2.2s ease-in-out infinite;
+}
+[data-testid="sidebar-row-card"] { --t3mod-sweep-color: var(--info-foreground); }
+[data-testid="sidebar-row-card"][aria-label*=", Approval, "] { --t3mod-sweep-color: var(--warning); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="composer-host"]::before,
+  [data-testid="sidebar-row-card"]::after {
+    animation: none !important;
+  }
+}
+/* ===== /t3-mod ===== */
