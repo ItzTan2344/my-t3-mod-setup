@@ -78,10 +78,10 @@ export function heatmapCss(counts = readCounts(), today = new Date()) {
    ::after draws the cells, ::before the labels (an SVG mask over the muted text colour). --- */
 ${S} {
   --t3mod-h0: color-mix(in oklab, var(--muted-foreground) 14%, transparent);
-  --t3mod-h1: color-mix(in oklab, var(--info-foreground) 35%, transparent);
-  --t3mod-h2: color-mix(in oklab, var(--info-foreground) 60%, transparent);
-  --t3mod-h3: color-mix(in oklab, var(--info-foreground) 85%, transparent);
-  --t3mod-h4: color-mix(in oklab, var(--info-foreground), white 25%);
+  --t3mod-h1: color-mix(in oklab, var(--ring, var(--primary, currentColor)) 35%, transparent);
+  --t3mod-h2: color-mix(in oklab, var(--ring, var(--primary, currentColor)) 60%, transparent);
+  --t3mod-h3: color-mix(in oklab, var(--ring, var(--primary, currentColor)) 85%, transparent);
+  --t3mod-h4: color-mix(in oklab, var(--ring, var(--primary, currentColor)), var(--foreground) 25%);
 }
 ${S}::before, ${S}::after {
   content: "";

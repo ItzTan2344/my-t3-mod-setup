@@ -5,18 +5,27 @@ Small visual mod for T3 Code, delivered as a T3 theme. It doesn't modify the T3 
 - **Compact layout**: tighter line height and spacing in chat; font size unchanged.
 - **Composer border beam**: a light that travels around the message box while an agent is working.
 - **Sidebar beam**: a sweep under working threads in the sidebar, amber when a thread needs approval.
-- **53-week heatmap**: prompts you sent per day, under the composer on the new-thread page. Themes are CSS only, so each build bakes a snapshot of T3's database into the theme ([`src/heatmap.mjs`](src/heatmap.mjs)). `npm run watch -- astral-reverie` keeps it live: it rebuilds when you send a prompt or the day changes, and T3 reloads the theme file by itself within seconds. It only reads T3's database, and idles while T3 is closed. `npm run autostart -- astral-reverie` starts it hidden at Windows login (`npm run autostart -- --remove` undoes that).
+- **53-week heatmap**: prompts you sent per day, under the composer on the new-thread page. Themes are CSS only, so each build bakes a snapshot of T3's database into the theme ([`src/heatmap.mjs`](src/heatmap.mjs)). `npm run watch` keeps it live: it rebuilds when you send a prompt or the day changes, and T3 reloads the theme file by itself within seconds. It only reads T3's database, and idles while T3 is closed. `npm run autostart` starts it hidden at Windows login (`npm run autostart -- --remove` undoes that).
 
 Colors come from the base theme. Everything except the heatmap is in [`src/mod.css`](src/mod.css).
 
 ## Install / rebuild
 
 ```sh
-npm run build -- astral-reverie   # merge mod.css into an installed theme → "<base>-mod"
+npm run build
 ```
 
-Then choose **Astral Reverie + mod** in T3's appearance settings. To remove the mod, switch back to the original theme.
-Rebuild after editing `mod.css` or after the base theme changes. T3 runs one theme at a time, so a different theme needs its own build.
+Choose any installed file-based theme by its regular name in Appearance. The watcher integrates new and updated themes in place. Existing + mod copies still work. To restore a pristine theme, stop the watcher and reimport the original. Built-in modes without a theme file are outside this workflow.
+
+To limit a build or watcher to one theme, pass its file name without the extension, e.g. `npm run build -- jellyfish`. Rebuild after editing `src/mod.css`.
+
+## Share a theme
+
+Installed JSON files contain your personal heatmap. To share the palette and mod styling without the activity snapshot, export to a new file outside the watched themes folder.
+
+```sh
+npm run export -- jellyfish jellyfish-share.json
+```
 
 ## After a T3 update
 

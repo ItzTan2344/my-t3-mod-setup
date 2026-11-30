@@ -7,6 +7,7 @@
   },
   "scripts": {
     "build": "node src/build.mjs",
+    "export": "node src/export.mjs",
     "check": "node src/check.mjs",
     "dev": "node src/dev.mjs",
     "watch": "node src/watch.mjs",

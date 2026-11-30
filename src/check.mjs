@@ -59,7 +59,8 @@ try {
   }
 
   const theme = await evaluate(c, 'document.documentElement.dataset.themeId || ""');
-  add(theme.endsWith('-mod'), `active theme "${theme}"`, theme.endsWith('-mod') ? '' : 'mod theme not active');
+  const active = await evaluate(c, 'getComputedStyle(document.documentElement).getPropertyValue("--t3mod-active").trim() === "1"');
+  add(active, `active theme "${theme}"`, active ? '' : 'mod stylesheet missing');
 
   const missing = await evaluate(c, `(async () => {
     const urls = performance.getEntriesByType('resource').map(e => e.name).filter(n => n.endsWith('.js'));
